@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>С Днём матери!</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#d47a87" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1078,6 +1080,14 @@
     <footer class="footer-sign reveal">
       <span class="footer-heart" aria-hidden="true">♥</span>
       <p class="footer-text">С любовью, твой сын</p>
+      <div style="margin-top: 18px;">
+        <button class="ink-restart-btn" id="install-pwa-btn" type="button" style="font-size: 0.88rem; padding: 10px 20px;">
+          Сохранить открытку на экран телефона 📲
+        </button>
+        <p id="install-pwa-hint" style="display: none; margin-top: 10px; font-size: 0.84rem; color: var(--text-muted); line-height: 1.45;">
+          Откройте меню браузера (⋮ или «Поделиться») и выберите «Добавить на главный экран» — открытка сохранится как приложение!
+        </p>
+      </div>
     </footer>
   </main>
 
@@ -1796,6 +1806,33 @@
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
             toggleEnvelope();
+          }
+        });
+      }
+    })();
+    // 8. PWA: кэширование для быстрого открытия и кнопка сохранения на экран телефона
+    (function initPWA() {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+
+      const installBtn = document.getElementById('install-pwa-btn');
+      const installHint = document.getElementById('install-pwa-hint');
+      let deferredPrompt = null;
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+      });
+
+      if (installBtn) {
+        installBtn.addEventListener('click', async () => {
+          if (deferredPrompt) {
+            deferredPrompt.prompt();
+            await deferredPrompt.userChoice;
+            deferredPrompt = null;
+          } else if (installHint) {
+            installHint.style.display = installHint.style.display === 'none' ? 'block' : 'none';
           }
         });
       }

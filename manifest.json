@@ -1,0 +1,17 @@
+{
+  "name": "Для мамы ♥",
+  "short_name": "Для мамы",
+  "description": "Интерактивная открытка ко Дню матери",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#fdf6f0",
+  "theme_color": "#d47a87",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%23d47a87'/%3E%3Cpath d='M96 150s-48-30-48-64c0-18 14-32 32-32 10 0 16 6 16 6s6-6 16-6c18 0 32 14 32 32 0 34-48 64-48 64z' fill='%23fff6f0'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
