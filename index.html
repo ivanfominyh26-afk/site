@@ -567,6 +567,75 @@
       transform: translateY(-2px);
       box-shadow: 0 10px 24px rgba(184, 92, 106, 0.36);
     }
+    /* Плавное приближение и свечение для фото в галерее */
+    .photo-animated {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transform: scale(1);
+      transition: transform 1.6s cubic-bezier(0.22, 1, 0.36, 1), filter 1.4s ease;
+      filter: brightness(0.97) saturate(1.02);
+    }
+
+    .reveal.visible .photo-animated {
+      animation: gentleZoomGlow 9s ease-in-out infinite alternate;
+    }
+
+    @keyframes gentleZoomGlow {
+      0% {
+        transform: scale(1);
+        filter: brightness(0.98) saturate(1.02);
+      }
+      100% {
+        transform: scale(1.06);
+        filter: brightness(1.04) saturate(1.08);
+      }
+    }
+
+    /* Прогресс-бар и тактильные элементы Story Mode */
+    .ink-progress-wrap {
+      width: 100%;
+      height: 6px;
+      background: rgba(212, 122, 135, 0.16);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .ink-progress-fill {
+      height: 100%;
+      width: 12%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-deep));
+      border-radius: 999px;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ink-story.fade-in {
+      animation: inkFadeIn 0.35s ease forwards;
+    }
+
+    @keyframes inkFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .ink-choice-btn:active {
+      transform: scale(0.98);
+      background: rgba(212, 122, 135, 0.18);
+    }
+
+    .ink-endings-counter {
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
   </style>
 </head>
 <body>
@@ -649,44 +718,28 @@
 
         <article class="polaroid">
           <div class="video-frame">
-            <video autoplay loop muted playsinline preload="metadata" poster="2025-09-18_post5746_6.jpg" src="photo1.mp4"></video>
-            <div class="video-fallback">
-              <span>🏆</span>
-              <span>Ожившее фото <code>photo1.mp4</code> скоро появится здесь</span>
-            </div>
+            <img class="photo-animated" src="photo1.jpg" alt="1 место на республиканской выставке в Ижевске" loading="lazy" />
           </div>
           <p class="polaroid-caption">1 место на республиканской выставке в Ижевске (ИРО) за куклу в народном костюме — твоё мастерство вдохновляет!</p>
         </article>
 
         <article class="polaroid">
           <div class="video-frame">
-            <video autoplay loop muted playsinline preload="metadata" poster="2026-02-19_post6102_7.jpg" src="photo2.mp4"></video>
-            <div class="video-fallback">
-              <span>☀️</span>
-              <span>Ожившее фото <code>photo2.mp4</code> скоро появится здесь</span>
-            </div>
+            <img class="photo-animated" src="photo2.jpg" alt="Удмуртская Масленица Вöйдыр" loading="lazy" />
           </div>
           <p class="polaroid-caption">Удмуртская Масленица «Вöйдыр» — тепло традиций, яркие краски и радость праздника</p>
         </article>
 
         <article class="polaroid">
           <div class="video-frame">
-            <video autoplay loop muted playsinline preload="metadata" poster="2025-12-21_post5981_2.jpg" src="photo3.mp4"></video>
-            <div class="video-fallback">
-              <span>🌸</span>
-              <span>Ожившее фото <code>photo3.mp4</code> скоро появится здесь</span>
-            </div>
+            <img class="photo-animated" src="photo3.jpg" alt="День народного костюма Удмуртии" loading="lazy" />
           </div>
           <p class="polaroid-caption">День народного костюма Удмуртии — любовь к родному краю в каждом узоре</p>
         </article>
 
         <article class="polaroid">
           <div class="video-frame">
-            <video autoplay loop muted playsinline preload="metadata" poster="2026-11-04_post6626_5.jpg" src="photo4.mp4"></video>
-            <div class="video-fallback">
-              <span>❄️</span>
-              <span>Ожившее фото <code>photo4.mp4</code> скоро появится здесь</span>
-            </div>
+            <img class="photo-animated" src="photo4.jpg" alt="Зимний солнцеворот Тол Вожодыр" loading="lazy" />
           </div>
           <p class="polaroid-caption">Зимний солнцеворот «Тол Вожодыр» — волшебство зимних обрядов и уютного творчества</p>
         </article>
@@ -707,17 +760,21 @@
       <span class="reason-counter" id="reason-counter"></span>
     </section>
 
-    <!-- 4.5 Интерактивная мини-игра в стиле Ink -->
+    <!-- 4.5 Story Mode: интерактивная мини-новелла -->
     <section class="glass-card ink-card reveal" id="ink-game-card">
       <div class="ink-header">
         <h2 class="section-title" style="margin-bottom: 0;">Один день в ДДТ Селты</h2>
-        <span class="ink-step-badge" id="ink-step-badge">Шаг 1</span>
+        <span class="ink-step-badge" id="ink-step-badge">Глава 1</span>
+      </div>
+      <div class="ink-progress-wrap" aria-hidden="true">
+        <div class="ink-progress-fill" id="ink-progress-fill"></div>
       </div>
       <div class="ink-story" id="ink-story" aria-live="polite"></div>
       <div class="ink-choices" id="ink-choices"></div>
       <button class="ink-restart-btn" id="ink-restart-btn" type="button" style="display: none;">
-        Пройти ещё раз ↺
+        Пройти историю заново, чтобы открыть другие концовки ↺
       </button>
+      <p class="ink-endings-counter" id="ink-endings-counter"></p>
     </section>
 
     <!-- 5. Финальный блок -->
@@ -1024,156 +1081,290 @@
         }, 220);
       });
     })();
-    // 6. Интерактивная текстовая мини-игра в стиле Ink («Один день в ДДТ Селты»)
+    // 6. Story Mode: интерактивная визуальная мини-новелла (5 глав, 8 шагов, 3 концовки)
     (function initInkGame() {
       const storyEl = document.getElementById('ink-story');
       const choicesEl = document.getElementById('ink-choices');
       const stepBadgeEl = document.getElementById('ink-step-badge');
+      const progressFillEl = document.getElementById('ink-progress-fill');
       const restartBtn = document.getElementById('ink-restart-btn');
-      if (!storyEl || !choicesEl || !stepBadgeEl || !restartBtn) return;
+      const endingsCounterEl = document.getElementById('ink-endings-counter');
+      if (!storyEl || !choicesEl || !stepBadgeEl || !progressFillEl || !restartBtn) return;
+
+      const STORAGE_KEY = 'mama_story_endings_v1';
+      let unlockedEndings = new Set();
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        if (Array.isArray(saved)) unlockedEndings = new Set(saved);
+      } catch (e) {}
+
+      function saveEnding(id) {
+        unlockedEndings.add(id);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify([...unlockedEndings]));
+        } catch (e) {}
+      }
+
+      function updateEndingsCounter() {
+        if (endingsCounterEl) {
+          endingsCounterEl.textContent = `Открыто концовок: ${unlockedEndings.size} из 3`;
+        }
+      }
+
+      let state = {
+        morning: '',
+        craft: '',
+        day: '',
+        gadget: '',
+        strawScore: 0,
+        traditionScore: 0,
+        loveScore: 0
+      };
 
       const nodes = {
-        start: {
-          step: 'Шаг 1 из 4',
-          paragraphs: [
-            'Свежее утро в селе Селты. За окном тихо шелестят деревья, а впереди — новый творческий день в Доме детского творчества.',
-            'С чего начнёшь это утро, мама?'
+        ch1_start: {
+          chapter: 'Глава 1 • Утро в Селтах',
+          progress: 12,
+          paragraphs: () => [
+            'Праздничное утро в селе Селты. За окном тихо искрится воздух, а в доме пахнет уютом и теплом.',
+            'Сегодня особенный день — День матери. С чего начнёшь это утро, Наталья Валерьевна?'
           ],
           choices: [
-            { text: 'Заварить ароматный травяной чай с мятой и душицей', next: 'tea' },
-            { text: 'Пройтись по утреннему селу, вдохновиться природой', next: 'walk' }
+            {
+              text: 'Заварить ароматный травяной чай с мёдом у окна',
+              next: 'ch1_after',
+              effect: () => { state.morning = 'tea'; state.loveScore += 1; }
+            },
+            {
+              text: 'Выйти на бодрую прогулку по морозному селу за вдохновением',
+              next: 'ch1_after',
+              effect: () => { state.morning = 'walk'; state.traditionScore += 1; }
+            },
+            {
+              text: 'Перелистать старые семейные фотоальбомы',
+              next: 'ch1_after',
+              effect: () => { state.morning = 'album'; state.loveScore += 2; }
+            }
           ]
         },
-        tea: {
-          step: 'Шаг 2 из 4',
-          paragraphs: [
-            'Тёплая кружка согревает ладони, а запах луговых трав сразу настраивает на спокойный, вдохновенный лад.',
-            'В мастерской ДДТ на столе уже ждут золотая ржаная соломка и мягкая береста. Что создашь сегодня?'
+        ch1_after: {
+          chapter: 'Глава 1 • Утренний настрой',
+          progress: 24,
+          paragraphs: () => {
+            if (state.morning === 'tea') {
+              return [
+                'Тёплая кружка с мёдом и луговыми травами согревает ладони. За окном просыпаются Селты.',
+                'На душе спокойно и светло — самое время заглянуть в любимую мастерскую.'
+              ];
+            }
+            if (state.morning === 'walk') {
+              return [
+                'Морозный воздух румянит щёки, а утренний свет ложится на знакомые улочки.',
+                'В голове уже рождаются новые узоры и идеи — ноги сами ведут к Дому детского творчества.'
+              ];
+            }
+            return [
+              'На старых снимках — улыбки, праздники и столько тёплых мгновений.',
+              'С этим светлым чувством ты собираешься и идёшь в мастерскую ДДТ.'
+            ];
+          },
+          choices: [
+            { text: 'Открыть дверь в мастерскую ДДТ', next: 'ch2_workshop' }
+          ]
+        },
+        ch2_workshop: {
+          chapter: 'Глава 2 • Мастерская ДДТ',
+          progress: 38,
+          paragraphs: () => [
+            'В Доме детского творчества тихо и солнечно. На широком столе аккуратно разложены золотая ржаная соломка, гибкая береста, лоскутки тканей и эскизы удмуртских узоров.',
+            'За какой проект возьмёшься сегодня просто для души?'
           ],
           choices: [
-            { text: 'Куклу-оберег в народном костюме из золотой соломки', next: 'craft_doll' },
-            { text: 'Берестяное лукошко с резным узором', next: 'craft_basket' },
-            { text: 'Настольную игру по мотивам удмуртских узоров', next: 'craft_game' }
+            {
+              text: 'Создать куклу-оберег в народном костюме',
+              next: 'ch2_craft_done',
+              effect: () => { state.craft = 'doll'; state.strawScore += 2; }
+            },
+            {
+              text: 'Сплести ажурное панно «Золотой италмас»',
+              next: 'ch2_craft_done',
+              effect: () => { state.craft = 'italmas'; state.strawScore += 2; }
+            },
+            {
+              text: 'Придумать новую этно-игру для учеников',
+              next: 'ch2_craft_done',
+              effect: () => { state.craft = 'game'; state.traditionScore += 2; }
+            }
           ]
         },
-        walk: {
-          step: 'Шаг 2 из 4',
-          paragraphs: [
-            'Утренний воздух бодрит, а солнечные лучи ложатся на знакомые улочки Селтов — сразу рождаются новые идеи для занятий.',
-            'Придя в мастерскую ДДТ, ты достаёшь золотую ржаную соломку и бересту. Что задумала смастерить?'
+        ch2_craft_done: {
+          chapter: 'Глава 2 • Вдохновение',
+          progress: 50,
+          paragraphs: () => {
+            if (state.craft === 'doll') {
+              return [
+                'Золотая соломка и яркие лоскутки послушно ложатся в руках — кукла-оберег выходит живой и нарядной, как на лучших выставках.',
+                'Взгляд падает на полку с дипломами и грамотами...'
+              ];
+            }
+            if (state.craft === 'italmas') {
+              return [
+                'Ажурные лепестки «Золотого италмаса» буквально светятся в солнечных лучах — настоящее чудо из ржаной соломки!',
+                'Ты на секунду останавливаешься и смотришь на полку с наградами...'
+              ];
+            }
+            return [
+              'Карточки и фишки с удмуртскими орнаментами складываются в увлекательную этно-игру — ученики точно будут в восторге!',
+              'Рядом на стене висят дипломы и памятные фото с праздников...'
+            ];
+          },
+          choices: [
+            { text: 'Вспомнить недавние победы и праздники', next: 'ch3_victories' }
+          ]
+        },
+        ch3_victories: {
+          chapter: 'Глава 3 • Воспоминания о победах',
+          progress: 64,
+          paragraphs: () => [
+            'Вспоминается выставка в ИРО в Ижевске и завоёванное 1 место среди сотен работ, а ещё — победы в грантовых конкурсах, Масленица «Вöйдыр» и «Тол Вожодыр».',
+            'Как решишь провести вторую половину этого праздничного дня?'
           ],
           choices: [
-            { text: 'Куклу-оберег в народном костюме из золотой соломки', next: 'craft_doll' },
-            { text: 'Берестяное лукошко с резным узором', next: 'craft_basket' },
-            { text: 'Настольную игру по мотивам удмуртских узоров', next: 'craft_game' }
+            {
+              text: 'Устроить уютный мастер-класс для ребят',
+              next: 'ch4_gadget',
+              effect: () => { state.day = 'class'; state.strawScore += 1; }
+            },
+            {
+              text: 'Набросать сценарий народного праздника вроде «Вöйдыр»',
+              next: 'ch4_gadget',
+              effect: () => { state.day = 'festival'; state.traditionScore += 2; }
+            },
+            {
+              text: 'Просто выдохнуть и устроить себе настоящий день отдыха',
+              next: 'ch4_gadget',
+              effect: () => { state.day = 'rest'; state.loveScore += 2; }
+            }
           ]
         },
-        craft_doll: {
-          step: 'Шаг 3 из 4',
-          paragraphs: [
-            'Соломка в твоих руках буквально оживает — получается изящная кукла-оберег, словно сошедшая со страниц удмуртских сказок.',
-            'В дверь заглядывают ученики с горящими глазами: «Наталья Валерьевна, а можно и нам попробовать?!»'
+        ch4_gadget: {
+          chapter: 'Глава 4 • Неожиданная находка',
+          progress: 78,
+          paragraphs: () => [
+            'Возвращаясь домой и разбирая вещи на столе, ты замечаешь странную, но очень аккуратную коробочку с маленьким экранчиком, проводами и крутилкой-потенциометром.',
+            'Её явно спаял твой сын-программист вместо обычной бумажной открытки! Что сделаешь?'
           ],
           choices: [
-            { text: 'Провести тёплый мастер-класс и раскрыть секреты плетения', next: 'gift_moment_1' },
-            { text: 'Устроить мини-выставку и вдохновить ребят на свои сюжеты', next: 'gift_moment_2' }
+            {
+              text: 'Покрутить потенциометр до упора — посмотреть, что будет',
+              next: 'ch4_reaction',
+              effect: () => { state.gadget = 'pot'; state.strawScore += 1; }
+            },
+            {
+              text: 'Навести камеру телефона на QR-код на экранчике',
+              next: 'ch4_reaction',
+              effect: () => { state.gadget = 'qr'; state.traditionScore += 1; }
+            },
+            {
+              text: 'Улыбнуться тому, как сын опять всё перевёл в код и микроконтроллеры',
+              next: 'ch4_reaction',
+              effect: () => { state.gadget = 'smile'; state.loveScore += 2; }
+            }
           ]
         },
-        craft_basket: {
-          step: 'Шаг 3 из 4',
-          paragraphs: [
-            'Береста пахнет лесом и теплом. Лукошко выходит крепким, аккуратным и таким уютным, что хочется сразу положить туда лесных ягод.',
-            'Ученики уже собираются вокруг стола, рассматривая каждый узор.'
-          ],
+        ch4_reaction: {
+          chapter: 'Глава 4 • Тёплый сюрприз',
+          progress: 90,
+          paragraphs: () => {
+            if (state.gadget === 'pot') {
+              return [
+                'Экранчик мягко мигает, и на нём появляется поздравление, а QR-код ведёт прямо сюда — на эту самую страницу с песнями и воспоминаниями!'
+              ];
+            }
+            if (state.gadget === 'qr') {
+              return [
+                'Камера мгновенно считывает QR-код с экранчика, и на телефоне открывается эта живая открытка — с твоими фото, песнями и тёплыми словами!'
+              ];
+            }
+            return [
+              'Пусть вместо кисточек и соломки у него паяльник и строки кода, но в каждой детали этой коробочки чувствуется его огромная любовь к тебе.'
+            ];
+          },
           choices: [
-            { text: 'Показать ребятам, как береста гнётся в умелых руках', next: 'gift_moment_1' },
-            { text: 'Рассказать легенду о родном крае и его ремёслах', next: 'gift_moment_3' }
+            { text: 'Открыть финал истории', next: 'resolve_ending' }
           ]
         },
-        craft_game: {
-          step: 'Шаг 3 из 4',
-          paragraphs: [
-            'Яркие фишки и карточка с традиционными удмуртскими узорами готовы — получилась настоящая авторская игра, от которой не оторваться!',
-            'Ребята в восторге и уже спорят, кто будет ходить первым.'
-          ],
-          choices: [
-            { text: 'Сыграть первую партию вместе с учениками', next: 'gift_moment_2' },
-            { text: 'Добавить ещё пару хитрых заданий про традиции Удмуртии', next: 'gift_moment_3' }
+        ending_straw: {
+          endingId: 'straw',
+          chapter: 'Глава 5 • Финал',
+          progress: 100,
+          badge: '🏆 Концовка 1 из 3 • Хранительница золотой соломки',
+          paragraphs: () => [
+            'Золотая ржаная соломка в твоих руках превращается в настоящее искусство, которое покоряет даже республиканские выставки в Ижевске.',
+            'Пусть вдохновение никогда не иссякает, руки не знают усталости, а каждый новый день приносит радость творчества. С Днём матери, мама!'
           ]
         },
-        gift_moment_1: {
-          step: 'Шаг 4 из 4',
-          paragraphs: [
-            'Занятие пролетело на одном дыхании. На душе светло от детских улыбок и благодарных слов.',
-            'Вечером дома тебя ждёт особенный сюрприз от сына: аккуратно спаянный им гаджет с QR-кодом, который открыл именно эту открытку.'
-          ],
-          choices: [
-            { text: 'Отсканировать сердце на экране и прочитать послание', next: 'ending_warm' }
+        ending_tradition: {
+          endingId: 'tradition',
+          chapter: 'Глава 5 • Финал',
+          progress: 100,
+          badge: '🌸 Концовка 2 из 3 • Сердце удмуртских традиций',
+          paragraphs: () => [
+            'Через игры, праздники «Вöйдыр» и «Тол Вожодыр» ты передаёшь детям любовь к родному краю и живую память поколений.',
+            'Твоя энергия и талант согревают весь Дом детского творчества в Селтах. С праздником, самая мудрая и душевная мама!'
           ]
         },
-        gift_moment_2: {
-          step: 'Шаг 4 из 4',
-          paragraphs: [
-            'В мастерской царит настоящий творческий праздник — смех, идеи и гордость за каждую поделку ребят.',
-            'А дома тебя встречает тёплый подарок от сына: его собственный гаджет, собранный и спаянный с любовью, и этот сайт-открытка.'
-          ],
-          choices: [
-            { text: 'Улыбнуться и принять поздравление', next: 'ending_pride' }
-          ]
-        },
-        gift_moment_3: {
-          step: 'Шаг 4 из 4',
-          paragraphs: [
-            'Ты снова подарила детям частичку любви к родному краю и научила видеть красоту в простых вещах.',
-            'А теперь наступает твой личный праздник: сын протягивает спаянный своими руками гаджет, на экране которого светится ссылка на эту страницу.'
-          ],
-          choices: [
-            { text: 'Открыть финальное пожелание', next: 'ending_magic' }
-          ]
-        },
-        ending_warm: {
-          ending: 'Концовка 1 из 3 • Хранительница тепла',
-          paragraphs: [
-            'Ты умеешь превращать обычный день в маленькое чудо — и в ДДТ Селты, и дома.',
-            'Пусть твой травяной чай всегда будет тёплым, руки не знают усталости, а рядом всегда будет наша любовь. С Днём матери!'
-          ]
-        },
-        ending_pride: {
-          ending: 'Концовка 2 из 3 • Мастер вдохновения',
-          paragraphs: [
-            'Твои победы на выставках и горящие глаза учеников — это результат твоего большого сердца и таланта.',
-            'Я очень горжусь тем, что ты моя мама. Пусть каждый твой день будет полон радости и новых творческих вершин!'
-          ]
-        },
-        ending_magic: {
-          ending: 'Концовка 3 из 3 • Волшебство традиций',
-          paragraphs: [
-            'Из золотой соломки, бересты и доброты ты плетёшь не просто поделки, а настоящую память поколений.',
-            'Спасибо за всё, что ты делаешь. Этот маленький гаджет и сайт — лишь скромное «люблю тебя» от твоего сына!'
+        ending_love: {
+          endingId: 'love',
+          chapter: 'Глава 5 • Финал',
+          progress: 100,
+          badge: '♥ Концовка 3 из 3 • Самая любимая мама в мире',
+          paragraphs: () => [
+            'Какие бы награды и дела ни ждали тебя впереди, главное чудо — это твоё большое сердце, забота и тепло, которое ты даришь семье.',
+            'Этот спаянный гаджет и сайт — лишь маленькое «спасибо» за всё, что ты делаешь. Я очень люблю тебя, мама!'
           ]
         }
       };
 
+      function pickEnding() {
+        if (state.loveScore >= state.strawScore && state.loveScore >= state.traditionScore) {
+          return 'ending_love';
+        }
+        if (state.traditionScore >= state.strawScore) {
+          return 'ending_tradition';
+        }
+        return 'ending_straw';
+      }
+
       function renderNode(nodeId) {
+        if (nodeId === 'resolve_ending') {
+          nodeId = pickEnding();
+        }
         const node = nodes[nodeId];
         if (!node) return;
+
+        stepBadgeEl.textContent = node.chapter;
+        progressFillEl.style.width = `${node.progress}%`;
+
+        storyEl.classList.remove('fade-in');
+        void storyEl.offsetWidth;
+        storyEl.classList.add('fade-in');
 
         storyEl.innerHTML = '';
         choicesEl.innerHTML = '';
 
-        if (node.ending) {
-          stepBadgeEl.textContent = 'Финал';
+        if (node.endingId) {
+          saveEnding(node.endingId);
           const badge = document.createElement('div');
           badge.className = 'ink-ending-badge';
-          badge.textContent = node.ending;
+          badge.textContent = node.badge;
           storyEl.appendChild(badge);
           restartBtn.style.display = 'inline-block';
         } else {
-          stepBadgeEl.textContent = node.step;
           restartBtn.style.display = 'none';
         }
 
-        node.paragraphs.forEach((text) => {
+        node.paragraphs().forEach((text) => {
           const p = document.createElement('p');
           p.textContent = text;
           storyEl.appendChild(p);
@@ -1185,14 +1376,32 @@
             btn.type = 'button';
             btn.className = 'ink-choice-btn';
             btn.textContent = choice.text;
-            btn.addEventListener('click', () => renderNode(choice.next));
+            btn.addEventListener('click', () => {
+              if (typeof choice.effect === 'function') choice.effect();
+              renderNode(choice.next);
+            });
             choicesEl.appendChild(btn);
           });
         }
+
+        updateEndingsCounter();
       }
 
-      restartBtn.addEventListener('click', () => renderNode('start'));
-      renderNode('start');
+      function resetGame() {
+        state = {
+          morning: '',
+          craft: '',
+          day: '',
+          gadget: '',
+          strawScore: 0,
+          traditionScore: 0,
+          loveScore: 0
+        };
+        renderNode('ch1_start');
+      }
+
+      restartBtn.addEventListener('click', resetGame);
+      resetGame();
     })();
   </script>
 </body>
