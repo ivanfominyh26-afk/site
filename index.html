@@ -1038,11 +1038,11 @@
       <span class="reason-counter" id="reason-counter"></span>
     </section>
 
-    <!-- 4.5 Story Mode: интерактивная мини-новелла -->
+    <!-- 4.5 Твоя история: один день в ДДТ Селты -->
     <section class="glass-card ink-card reveal" id="ink-game-card">
       <div class="ink-header">
         <h2 class="section-title" style="margin-bottom: 0;">Один день в ДДТ Селты</h2>
-        <span class="ink-step-badge" id="ink-step-badge">Глава 1</span>
+        <span class="ink-step-badge" id="ink-step-badge">Глава 1 из 6</span>
       </div>
       <div class="ink-progress-wrap" aria-hidden="true">
         <div class="ink-progress-fill" id="ink-progress-fill"></div>
@@ -1050,7 +1050,7 @@
       <div class="ink-story" id="ink-story" aria-live="polite"></div>
       <div class="ink-choices" id="ink-choices"></div>
       <button class="ink-restart-btn" id="ink-restart-btn" type="button" style="display: none;">
-        Пройти историю заново, чтобы открыть другие концовки ↺
+        Прожить ещё один день по-другому ↺
       </button>
       <p class="ink-endings-counter" id="ink-endings-counter"></p>
     </section>
@@ -1378,7 +1378,7 @@
         }, 220);
       });
     })();
-    // 6. Story Mode: интерактивная визуальная мини-новелла (5 глав, 8 шагов, 3 концовки)
+    // 6. Твоя история: глубокий ветвящийся рассказ (6 глав, 13 шагов, 4 итоговые истории)
     (function initInkGame() {
       const storyEl = document.getElementById('ink-story');
       const choicesEl = document.getElementById('ink-choices');
@@ -1388,254 +1388,270 @@
       const endingsCounterEl = document.getElementById('ink-endings-counter');
       if (!storyEl || !choicesEl || !stepBadgeEl || !progressFillEl || !restartBtn) return;
 
-      const STORAGE_KEY = 'mama_story_endings_v1';
-      let unlockedEndings = new Set();
+      const STORAGE_KEY = 'mama_warm_stories_v2';
+      let unlockedStories = new Set();
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-        if (Array.isArray(saved)) unlockedEndings = new Set(saved);
+        if (Array.isArray(saved)) unlockedStories = new Set(saved);
       } catch (e) {}
 
-      function saveEnding(id) {
-        unlockedEndings.add(id);
+      function saveStory(id) {
+        unlockedStories.add(id);
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify([...unlockedEndings]));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify([...unlockedStories]));
         } catch (e) {}
       }
 
-      function updateEndingsCounter() {
+      function updateStoriesCounter() {
         if (endingsCounterEl) {
-          endingsCounterEl.textContent = `Открыто концовок: ${unlockedEndings.size} из 3`;
+          endingsCounterEl.textContent = `Открыто историй: ${unlockedStories.size} из 4`;
         }
       }
 
       let state = {
-        morning: '',
+        tea: '',
+        ritual: '',
         craft: '',
-        day: '',
-        gadget: '',
-        strawScore: 0,
-        traditionScore: 0,
-        loveScore: 0
+        craftDetail: '',
+        mentorReply: '',
+        festival: '',
+        gadgetAction: '',
+        straw: 0,
+        tradition: 0,
+        mentor: 0,
+        warmth: 0
       };
 
       const nodes = {
-        ch1_start: {
-          chapter: 'Глава 1 • Утро в Селтах',
-          progress: 12,
+        s1_morning: {
+          chapter: 'Глава 1 из 6 • Утро в Селтах',
+          progress: 8,
           paragraphs: () => [
-            'Праздничное утро в селе Селты. За окном тихо искрится воздух, а в доме пахнет уютом и теплом.',
-            'Сегодня особенный день — День матери. С чего начнёшь это утро, Наталья Валерьевна?'
+            'Раннее праздничное утро в Селтах. За стеклом серебрится иней, а в доме так тихо и уютно, что слышно, как закипает чайник.',
+            'На полке стоят баночки с сушёными травами, собранными летом. Какой аромат выберешь для этого утра?'
           ],
           choices: [
-            {
-              text: 'Заварить ароматный травяной чай с мёдом у окна',
-              next: 'ch1_after',
-              effect: () => { state.morning = 'tea'; state.loveScore += 1; }
-            },
-            {
-              text: 'Выйти на бодрую прогулку по морозному селу за вдохновением',
-              next: 'ch1_after',
-              effect: () => { state.morning = 'walk'; state.traditionScore += 1; }
-            },
-            {
-              text: 'Перелистать старые семейные фотоальбомы',
-              next: 'ch1_after',
-              effect: () => { state.morning = 'album'; state.loveScore += 2; }
-            }
+            { text: 'Заварить мяту с душистым мёдом — для мягкого, неспешного тепла', next: 's2_window', effect: () => { state.tea = 'мятой и мёдом'; state.warmth += 2; } },
+            { text: 'Выбрать душицу — чтобы в доме запахло июльским лугом', next: 's2_window', effect: () => { state.tea = 'душицей'; state.tradition += 1; state.straw += 1; } },
+            { text: 'Заварить терпкий чабрец — для ясности мыслей и бодрости', next: 's2_window', effect: () => { state.tea = 'чабрецом'; state.mentor += 1; } }
           ]
         },
-        ch1_after: {
-          chapter: 'Глава 1 • Утренний настрой',
+        s2_window: {
+          chapter: 'Глава 1 из 6 • Утро в Селтах',
+          progress: 16,
+          paragraphs: () => [
+            `Тёплая кружка с ${state.tea} согревает ладони. За окном над крышами Селтов поднимается прозрачный утренний свет, и снег искрится, словно посыпанный золотой пыльцой.`,
+            'Перед выходом из дома остаётся ещё десять спокойных минут. Как проведёшь их?'
+          ],
+          choices: [
+            { text: 'Постоять у окна и наметить в мыслях новые эскизы', next: 's3_workshop', effect: () => { state.ritual = 'эскизы'; state.straw += 1; } },
+            { text: 'Перелистать старый семейный альбом и улыбнуться дорогим лицам', next: 's3_workshop', effect: () => { state.ritual = 'альбом'; state.warmth += 2; } },
+            { text: 'Выйти чуть раньше, чтобы вдохнуть морозного воздуха по дороге', next: 's3_workshop', effect: () => { state.ritual = 'прогулка'; state.tradition += 1; } }
+          ]
+        },
+        s3_workshop: {
+          chapter: 'Глава 2 из 6 • Мастерская ДДТ',
           progress: 24,
-          paragraphs: () => {
-            if (state.morning === 'tea') {
-              return [
-                'Тёплая кружка с мёдом и луговыми травами согревает ладони. За окном просыпаются Селты.',
-                'На душе спокойно и светло — самое время заглянуть в любимую мастерскую.'
-              ];
-            }
-            if (state.morning === 'walk') {
-              return [
-                'Морозный воздух румянит щёки, а утренний свет ложится на знакомые улочки.',
-                'В голове уже рождаются новые узоры и идеи — ноги сами ведут к Дому детского творчества.'
-              ];
-            }
-            return [
-              'На старых снимках — улыбки, праздники и столько тёплых мгновений.',
-              'С этим светлым чувством ты собираешься и идёшь в мастерскую ДДТ.'
-            ];
-          },
-          choices: [
-            { text: 'Открыть дверь в мастерскую ДДТ', next: 'ch2_workshop' }
-          ]
-        },
-        ch2_workshop: {
-          chapter: 'Глава 2 • Мастерская ДДТ',
-          progress: 38,
           paragraphs: () => [
-            'В Доме детского творчества тихо и солнечно. На широком столе аккуратно разложены золотая ржаная соломка, гибкая береста, лоскутки тканей и эскизы удмуртских узоров.',
-            'За какой проект возьмёшься сегодня просто для души?'
+            'В Доме детского творчества ещё тихо. Когда открываешь дверь мастерской, тебя встречает знакомый, ни с чем не сравнимый запах — сушёной ржаной соломки, тёплой бересты и свежего дерева.',
+            'На широком столе аккуратно разложены материалы и эскизы. За какой замысел возьмёшься сегодня для души?'
           ],
           choices: [
-            {
-              text: 'Создать куклу-оберег в народном костюме',
-              next: 'ch2_craft_done',
-              effect: () => { state.craft = 'doll'; state.strawScore += 2; }
-            },
-            {
-              text: 'Сплести ажурное панно «Золотой италмас»',
-              next: 'ch2_craft_done',
-              effect: () => { state.craft = 'italmas'; state.strawScore += 2; }
-            },
-            {
-              text: 'Придумать новую этно-игру для учеников',
-              next: 'ch2_craft_done',
-              effect: () => { state.craft = 'game'; state.traditionScore += 2; }
-            }
+            { text: 'Создать тончайшую куклу-берегиню в удмуртском народном костюме', next: 's4_doll', effect: () => { state.craft = 'кукла-берегиня'; state.straw += 2; } },
+            { text: 'Сплести солнечное панно «Италмас» из золотой соломки и бересты', next: 's4_italmas', effect: () => { state.craft = 'панно «Италмас»'; state.straw += 2; } },
+            { text: 'Придумать новую настольную этно-игру по удмуртским сказкам и мифологии', next: 's4_game', effect: () => { state.craft = 'этно-игра'; state.tradition += 2; state.mentor += 1; } }
           ]
         },
-        ch2_craft_done: {
-          chapter: 'Глава 2 • Вдохновение',
+        s4_doll: {
+          chapter: 'Глава 2 из 6 • Тонкая работа',
+          progress: 33,
+          paragraphs: () => [
+            'Соломенные ленты ложатся под пальцами послушно и мягко. Ты подбираешь нити для передника и головного убора, стараясь передать характер старинного удмуртского наряда.',
+            'Какой детали уделишь особое внимание?'
+          ],
+          choices: [
+            { text: 'Выложить ажурный геометрический орнамент по краю подола', next: 's5_craft_joy', effect: () => { state.craftDetail = 'ажурный орнамент'; state.tradition += 1; } },
+            { text: 'Заплести тонкую золотую косу и украсить её крошечными лентами', next: 's5_craft_joy', effect: () => { state.craftDetail = 'золотая коса'; state.straw += 2; } }
+          ]
+        },
+        s4_italmas: {
+          chapter: 'Глава 2 из 6 • Тонкая работа',
+          progress: 33,
+          paragraphs: () => [
+            'Ты аккуратно разглаживаешь каждую соломинку, чтобы она заиграла янтарным блеском, и примеряешь её к бархатистой светлой бересте.',
+            'Как решишь выстроить композицию «Италмаса»?'
+          ],
+          choices: [
+            { text: 'Сделать лепестки объёмными, чтобы они ловили солнечный свет из окна', next: 's5_craft_joy', effect: () => { state.craftDetail = 'объёмные лепестки'; state.straw += 2; } },
+            { text: 'Обрамить цветок тонкой резной рамкой из бересты', next: 's5_craft_joy', effect: () => { state.craftDetail = 'резная береста'; state.tradition += 1; } }
+          ]
+        },
+        s4_game: {
+          chapter: 'Глава 2 из 6 • Тонкая работа',
+          progress: 33,
+          paragraphs: () => [
+            'На столе появляются первые карточки, деревянные фишки и карта путешествия по мотивам удмуртских легенд.',
+            'Что станет главной изюминкой новой игры для ребят?'
+          ],
+          choices: [
+            { text: 'Загадки про народные ремёсла и старинные узоры', next: 's5_craft_joy', effect: () => { state.craftDetail = 'загадки о ремёслах'; state.tradition += 2; } },
+            { text: 'Командные задания, где дети помогают друг другу пройти путь', next: 's5_craft_joy', effect: () => { state.craftDetail = 'командные задания'; state.mentor += 2; } }
+          ]
+        },
+        s5_craft_joy: {
+          chapter: 'Глава 2 из 6 • Мастерская ДДТ',
+          progress: 42,
+          paragraphs: () => [
+            `Твоя работа — ${state.craft} (${state.craftDetail}) — уже обретает живой характер. В такие минуты время в мастерской течёт особенно мягко и светло.`,
+            'Но тишина длится недолго: в коридоре слышатся весёлые голоса и быстрые шаги...'
+          ],
+          choices: [
+            { text: 'Приоткрыть дверь и пригласить ребят внутрь', next: 's6_students' }
+          ]
+        },
+        s6_students: {
+          chapter: 'Глава 3 из 6 • Шумная перемена',
           progress: 50,
+          paragraphs: () => [
+            'В мастерскую заглядывают ученики из кружка. Один мальчишка смущённо протягивает свой первый, чуть кривоватый соломенный сувенир, а девочка рядом просит помочь с трудным узором.',
+            '«Наталья Валерьевна, — спрашивают ребята наперебой, — а как у вас получается побеждать на республиканских выставках в Ижевске и в грантовых конкурсах?»'
+          ],
+          choices: [
+            { text: 'Сказать, что секрет прост: нужно любить то, что делаешь, и не бояться ошибок', next: 's7_mentor', effect: () => { state.mentorReply = 'любовь к делу'; state.mentor += 2; } },
+            { text: 'Похвалить первый сувенир ученика и показать, как выровнять край соломки', next: 's7_mentor', effect: () => { state.mentorReply = 'поддержка'; state.mentor += 2; state.warmth += 1; } },
+            { text: 'Рассказать, как важно беречь традиции своего края и вкладывать в них душу', next: 's7_mentor', effect: () => { state.mentorReply = 'традиции'; state.tradition += 2; } }
+          ]
+        },
+        s7_mentor: {
+          chapter: 'Глава 3 из 6 • Шумная перемена',
+          progress: 58,
+          paragraphs: () => [
+            'Глаза у ребят загораются, и вот уже вокруг стола кипит дружная работа. Кто-то старательно вырезает бересту, кто-то советуется с тобой по каждому штриху.',
+            'В такие моменты особенно ясно чувствуешь, ради чего всё это — ради живого интереса и тепла, которое остаётся с детьми надолго.'
+          ],
+          choices: [
+            { text: 'Сделать общее фото на память и пожелать ребятам вдохновения', next: 's8_festival_prep', effect: () => { state.mentor += 1; } },
+            { text: 'Приберечь лучшие заготовки для ближайшего большого праздника', next: 's8_festival_prep', effect: () => { state.tradition += 1; } }
+          ]
+        },
+        s8_festival_prep: {
+          chapter: 'Глава 4 из 6 • Дыхание праздников',
+          progress: 67,
+          paragraphs: () => [
+            'После занятий в шкафу с реквизитом на глаза попадаются яркие ленты и народные платки. Сразу вспоминаются шумные праздники, которые ты так любишь проводить.',
+            'Какую традицию хочется передать дальше и сделать ещё ярче в этом году?'
+          ],
+          choices: [
+            { text: 'Шумную Масленицу «Вöйдыр» с блинами, играми и разноцветными лентами', next: 's9_tradition_choice', effect: () => { state.festival = 'Масленица «Вöйдыр»'; state.tradition += 2; } },
+            { text: 'День народного костюма Удмуртии — чтобы каждый увидел красоту старинных узоров', next: 's9_tradition_choice', effect: () => { state.festival = 'День народного костюма'; state.straw += 1; state.tradition += 1; } },
+            { text: 'Зимний солнцеворот «Тол Вожодыр» с загадками, конями на палках и обрядами', next: 's9_tradition_choice', effect: () => { state.festival = '«Тол Вожодыр»'; state.tradition += 2; } }
+          ]
+        },
+        s9_tradition_choice: {
+          chapter: 'Глава 4 из 6 • Дыхание праздников',
+          progress: 75,
+          paragraphs: () => [
+            `${state.festival} — это всегда живой смех, объединяющий и детей, и взрослых. Ты делаешь пару пометок в блокноте, чтобы не потерять свежую идею.`,
+            'За окном уже темнеет, и на Селты опускается мягкий синий вечер. Пора возвращаться домой.'
+          ],
+          choices: [
+            { text: 'Собрать сумку и отправиться домой', next: 's10_evening_home' }
+          ]
+        },
+        s10_evening_home: {
+          chapter: 'Глава 5 из 6 • Вечер дома',
+          progress: 83,
+          paragraphs: () => [
+            'Дома тепло и спокойно. Снимая пальто, ты замечаешь на столе необычную аккуратную коробочку с маленьким светящимся экранчиком, тонкими проводами и ручкой-крутилкой.',
+            'Сомнений нет: её спаял твой сын вместо обычной бумажной открытки. Что сделаешь первым делом?'
+          ],
+          choices: [
+            { text: 'Покрутить регулятор до упора и посмотреть, что покажет экранчик', next: 's11_gadget_detail', effect: () => { state.gadgetAction = 'pot'; state.warmth += 1; } },
+            { text: 'Рассмотреть аккуратную пайку и каждую деталь внутри коробочки', next: 's11_gadget_detail', effect: () => { state.gadgetAction = 'solder'; state.straw += 1; state.warmth += 1; } },
+            { text: 'Навести камеру телефона на QR-код, который светится на дисплее', next: 's11_gadget_detail', effect: () => { state.gadgetAction = 'qr'; state.warmth += 2; } }
+          ]
+        },
+        s11_gadget_detail: {
+          chapter: 'Глава 5 из 6 • Загадочный подарок',
+          progress: 92,
           paragraphs: () => {
-            if (state.craft === 'doll') {
+            if (state.gadgetAction === 'pot') {
               return [
-                'Золотая соломка и яркие лоскутки послушно ложатся в руках — кукла-оберег выходит живой и нарядной, как на лучших выставках.',
-                'Взгляд падает на полку с дипломами и грамотами...'
+                'Экранчик мягко отзывается на поворот ручки, буквы складываются в тёплое поздравление, а рядом появляется QR-код, ведущий прямо на эту страницу.',
+                'Улыбка появляется сама собой: даже здесь он сумел соединить свои железки с самым тёплым приветом.'
               ];
             }
-            if (state.craft === 'italmas') {
+            if (state.gadgetAction === 'solder') {
               return [
-                'Ажурные лепестки «Золотого италмаса» буквально светятся в солнечных лучах — настоящее чудо из ржаной соломки!',
-                'Ты на секунду останавливаешься и смотришь на полку с наградами...'
+                'Как мастер, ты сразу замечаешь, с каким старанием и аккуратностью собрана каждая дорожка и проводок — прямо как твои работы из соломки, только из мира кода и микросхем.',
+                'На маленьком дисплее светится QR-код, который открывает эту самую открытку.'
               ];
             }
             return [
-              'Карточки и фишки с удмуртскими орнаментами складываются в увлекательную этно-игру — ученики точно будут в восторге!',
-              'Рядом на стене висят дипломы и памятные фото с праздников...'
+              'Камера телефона мгновенно считывает QR-код с дисплея, и на экране открывается эта страница — с твоими фотографиями, песнями и тёплыми словами.',
+              'В груди разливается тихое, очень настоящее счастье.'
             ];
           },
           choices: [
-            { text: 'Вспомнить недавние победы и праздники', next: 'ch3_victories' }
+            { text: 'Прочитать свою историю до конца', next: 'resolve_story' }
           ]
         },
-        ch3_victories: {
-          chapter: 'Глава 3 • Воспоминания о победах',
-          progress: 64,
-          paragraphs: () => [
-            'Вспоминается выставка в ИРО в Ижевске и завоёванное 1 место среди сотен работ, а ещё — победы в грантовых конкурсах, Масленица «Вöйдыр» и «Тол Вожодыр».',
-            'Как решишь провести вторую половину этого праздничного дня?'
-          ],
-          choices: [
-            {
-              text: 'Устроить уютный мастер-класс для ребят',
-              next: 'ch4_gadget',
-              effect: () => { state.day = 'class'; state.strawScore += 1; }
-            },
-            {
-              text: 'Набросать сценарий народного праздника вроде «Вöйдыр»',
-              next: 'ch4_gadget',
-              effect: () => { state.day = 'festival'; state.traditionScore += 2; }
-            },
-            {
-              text: 'Просто выдохнуть и устроить себе настоящий день отдыха',
-              next: 'ch4_gadget',
-              effect: () => { state.day = 'rest'; state.loveScore += 2; }
-            }
-          ]
-        },
-        ch4_gadget: {
-          chapter: 'Глава 4 • Неожиданная находка',
-          progress: 78,
-          paragraphs: () => [
-            'Возвращаясь домой и разбирая вещи на столе, ты замечаешь странную, но очень аккуратную коробочку с маленьким экранчиком, проводами и крутилкой-потенциометром.',
-            'Её явно спаял твой сын-программист вместо обычной бумажной открытки! Что сделаешь?'
-          ],
-          choices: [
-            {
-              text: 'Покрутить потенциометр до упора — посмотреть, что будет',
-              next: 'ch4_reaction',
-              effect: () => { state.gadget = 'pot'; state.strawScore += 1; }
-            },
-            {
-              text: 'Навести камеру телефона на QR-код на экранчике',
-              next: 'ch4_reaction',
-              effect: () => { state.gadget = 'qr'; state.traditionScore += 1; }
-            },
-            {
-              text: 'Улыбнуться тому, как сын опять всё перевёл в код и микроконтроллеры',
-              next: 'ch4_reaction',
-              effect: () => { state.gadget = 'smile'; state.loveScore += 2; }
-            }
-          ]
-        },
-        ch4_reaction: {
-          chapter: 'Глава 4 • Тёплый сюрприз',
-          progress: 90,
-          paragraphs: () => {
-            if (state.gadget === 'pot') {
-              return [
-                'Экранчик мягко мигает, и на нём появляется поздравление, а QR-код ведёт прямо сюда — на эту самую страницу с песнями и воспоминаниями!'
-              ];
-            }
-            if (state.gadget === 'qr') {
-              return [
-                'Камера мгновенно считывает QR-код с экранчика, и на телефоне открывается эта живая открытка — с твоими фото, песнями и тёплыми словами!'
-              ];
-            }
-            return [
-              'Пусть вместо кисточек и соломки у него паяльник и строки кода, но в каждой детали этой коробочки чувствуется его огромная любовь к тебе.'
-            ];
-          },
-          choices: [
-            { text: 'Открыть финал истории', next: 'resolve_ending' }
-          ]
-        },
-        ending_straw: {
-          endingId: 'straw',
-          chapter: 'Глава 5 • Финал',
+        story_straw: {
+          storyId: 'straw',
+          chapter: 'Твоя история • Мастер золотой соломки',
           progress: 100,
-          badge: '🏆 Концовка 1 из 3 • Хранительница золотой соломки',
+          badge: '🌾 Твоя история • Мастер золотой соломки',
           paragraphs: () => [
-            'Золотая ржаная соломка в твоих руках превращается в настоящее искусство, которое покоряет даже республиканские выставки в Ижевске.',
-            'Пусть вдохновение никогда не иссякает, руки не знают усталости, а каждый новый день приносит радость творчества. С Днём матери, мама!'
+            `Этот день начался с чашки чая с ${state.tea}, продолжился работой над твоим замыслом (${state.craft}) и завершился тёплым сюрпризом дома.`,
+            'Золотая ржаная соломка и береста в твоих руках превращаются в настоящее чудо, которое покоряет даже республиканские выставки в Ижевске. Пусть вдохновение никогда не оставляет тебя, а каждый день приносит радость творчества. С Днём матери!'
           ]
         },
-        ending_tradition: {
-          endingId: 'tradition',
-          chapter: 'Глава 5 • Финал',
+        story_tradition: {
+          storyId: 'tradition',
+          chapter: 'Твоя история • Хранительница удмуртских традиций',
           progress: 100,
-          badge: '🌸 Концовка 2 из 3 • Сердце удмуртских традиций',
+          badge: '🌸 Твоя история • Хранительница удмуртских традиций',
           paragraphs: () => [
-            'Через игры, праздники «Вöйдыр» и «Тол Вожодыр» ты передаёшь детям любовь к родному краю и живую память поколений.',
-            'Твоя энергия и талант согревают весь Дом детского творчества в Селтах. С праздником, самая мудрая и душевная мама!'
+            `Через народные праздники вроде ${state.festival}, старинные узоры и живые истории ты передаёшь детям любовь к родному краю.`,
+            'Ты умеешь сделать так, чтобы традиции не пылились на полках, а звучали в смехе, играх и поделках. Спасибо тебе за эту удивительную душевную щедрость. С Днём матери, мама!'
           ]
         },
-        ending_love: {
-          endingId: 'love',
-          chapter: 'Глава 5 • Финал',
+        story_mentor: {
+          storyId: 'mentor',
+          chapter: 'Твоя история • Вдохновляющий наставник',
           progress: 100,
-          badge: '♥ Концовка 3 из 3 • Самая любимая мама в мире',
+          badge: '✨ Твоя история • Вдохновляющий наставник',
           paragraphs: () => [
-            'Какие бы награды и дела ни ждали тебя впереди, главное чудо — это твоё большое сердце, забота и тепло, которое ты даришь семье.',
-            'Этот спаянный гаджет и сайт — лишь маленькое «спасибо» за всё, что ты делаешь. Я очень люблю тебя, мама!'
+            'Для своих учеников в Доме детского творчества ты не просто педагог, а человек, который умеет поддержать, вовремя похвалить и зажечь огонёк в глазах.',
+            'Именно поэтому ребята бегут к тебе на перемене, а твои работы и проекты побеждают на конкурсах. Пусть благодарность учеников и тепло близких всегда согревают тебя. С Днём матери!'
+          ]
+        },
+        story_warmth: {
+          storyId: 'warmth',
+          chapter: 'Твоя история • Самый родной человек',
+          progress: 100,
+          badge: '♥ Твоя история • Самый родной человек',
+          paragraphs: () => [
+            'Какие бы дела, выставки и праздники ни наполняли твой день, главное чудо — это твоё большое сердце, забота и свет, который ты приносишь в наш дом.',
+            'Эта маленькая спаянная коробочка и сайт — лишь скромный способ сказать, как сильно я тебя люблю и горжусь тобой. С Днём матери, мам!'
           ]
         }
       };
 
-      function pickEnding() {
-        if (state.loveScore >= state.strawScore && state.loveScore >= state.traditionScore) {
-          return 'ending_love';
-        }
-        if (state.traditionScore >= state.strawScore) {
-          return 'ending_tradition';
-        }
-        return 'ending_straw';
+      function pickStory() {
+        const scores = [
+          { id: 'story_warmth', val: state.warmth },
+          { id: 'story_straw', val: state.straw },
+          { id: 'story_tradition', val: state.tradition },
+          { id: 'story_mentor', val: state.mentor }
+        ];
+        scores.sort((a, b) => b.val - a.val);
+        return scores[0].id;
       }
 
       function renderNode(nodeId) {
-        if (nodeId === 'resolve_ending') {
-          nodeId = pickEnding();
+        if (nodeId === 'resolve_story') {
+          nodeId = pickStory();
         }
         const node = nodes[nodeId];
         if (!node) return;
@@ -1650,8 +1666,8 @@
         storyEl.innerHTML = '';
         choicesEl.innerHTML = '';
 
-        if (node.endingId) {
-          saveEnding(node.endingId);
+        if (node.storyId) {
+          saveStory(node.storyId);
           const badge = document.createElement('div');
           badge.className = 'ink-ending-badge';
           badge.textContent = node.badge;
@@ -1681,20 +1697,24 @@
           });
         }
 
-        updateEndingsCounter();
+        updateStoriesCounter();
       }
 
       function resetGame() {
         state = {
-          morning: '',
+          tea: '',
+          ritual: '',
           craft: '',
-          day: '',
-          gadget: '',
-          strawScore: 0,
-          traditionScore: 0,
-          loveScore: 0
+          craftDetail: '',
+          mentorReply: '',
+          festival: '',
+          gadgetAction: '',
+          straw: 0,
+          tradition: 0,
+          mentor: 0,
+          warmth: 0
         };
-        renderNode('ch1_start');
+        renderNode('s1_morning');
       }
 
       restartBtn.addEventListener('click', resetGame);
